@@ -38,6 +38,11 @@ export async function addBookmark(name, path) {
   await saveBookmarks(bookmarks);
 }
 
+/** Backwards-compatible singular alias used by the CLI tests. */
+export async function saveBookmark(name, path) {
+  await addBookmark(name, path);
+}
+
 export async function removeBookmark(name) {
   const bookmarks = await getBookmarks();
   if (bookmarks[name]) {
