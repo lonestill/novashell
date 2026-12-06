@@ -40,13 +40,19 @@ async function runTests() {
   for (const testFile of testFiles) {
     try {
       console.log(`Running ${testFile}...`);
-      await import(`file://${testFile}`);
-      passed++;
+      const code = await new Promise((resolve) => {
+        const child = spawn(process.execPath, [testFile], { stdio: 'inherit' });
+        child.on('error', () => resolve(1));
+        child.on('exit', (exitCode, signal) => resolve(exitCode ?? (signal ? 1 : 0)));
+      });
+      if (code === 0) {
+        passed++;
+      } else {
+        console.error(`\n✗ ${testFile} failed with exit code ${code}`);
+        failed++;
+      }
     } catch (error) {
       console.error(`\n✗ ${testFile} failed:`, error.message);
-      if (error.stack) {
-        console.error(error.stack);
-      }
       failed++;
     }
   }
